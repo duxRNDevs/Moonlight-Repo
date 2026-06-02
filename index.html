@@ -17,6 +17,7 @@
   html, body {
     width: 100%; height: 100%; overflow: hidden;
     font-family: 'Jost', sans-serif;
+    background-color: #0f0814;
   }
 
   #canvas { position: fixed; inset: 0; z-index: 0; }
@@ -149,13 +150,14 @@
     color: rgba(253,240,224,0.65); line-height: 1.85;
   }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 </head>
 <body>
 
 <canvas id="canvas"></canvas>
 <canvas id="particles"></canvas>
 
-<!-- QUESTION -->
 <div class="stage active" id="questionStage">
   <div class="content" id="qContent">
 
@@ -192,7 +194,6 @@
   </div>
 </div>
 
-<!-- SUCCESS -->
 <div class="stage" id="successStage">
   <div class="content" id="sContent">
     <span class="success-icon">🌙✨</span>
@@ -206,6 +207,24 @@
 </div>
 
 <script>
+// ── MAHIWAGANG FIREBASE CONFIG (INALAY KO NA CREDENTIALS MO) ──
+const firebaseConfig = {
+  apiKey: "AIzaSyBbPCbrCoebDp5NFVihGqnC_aAxUHNoj64",
+  authDomain: "live-crush-tracker.firebaseapp.com",
+  databaseURL: "https://live-crush-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "live-crush-tracker",
+  storageBucket: "live-crush-tracker.firebasestorage.app",
+  messagingSenderId: "62808399505",
+  appId: "1:62808399505:web:d3b3b68b319052e5572930"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Pagsilip pa lang niya sa page, mag-ta-transmit agad sa server!
+db.ref('moonlight_live').set({ status: "Binabasa pa ang question... 🤔", no_clicks: 0 });
+
 /* ── STARFIELD + AURORA ── */
 const cvs = document.getElementById('canvas');
 const cx = cvs.getContext('2d');
@@ -340,8 +359,6 @@ const noLines = [
   "Crush naman kita eh! 🌹", "Last chance ha… 👉👈"
 ];
 
-// Grow yes via actual layout properties (padding + font-size) so it takes real space
-// and never overlaps with anything
 let yesPad = 16, yesPadX = 44, yesFontRem = 1.0;
 
 function clickNo() {
@@ -351,19 +368,25 @@ function clickNo() {
 
   noBtn.innerText = noLines[Math.min(noCount, noLines.length - 1)];
 
-  // Grow yes button — real layout, no transform scale
+  // Saktong layout pagpapalaki ng Yes ayon sa code mo
   yesFontRem = Math.min(yesFontRem + 0.18, 2.6);
   yesPad     = Math.min(yesPad + 6, 44);
   yesPadX    = Math.min(yesPadX + 14, 90);
   yesBtn.style.fontSize = yesFontRem + 'rem';
   yesBtn.style.padding  = `${yesPad}px ${yesPadX}px`;
 
-  // Shrink + fade no button
+  // Pagliit at pagpapasya ng No
   const noFontRem = Math.max(0.6, 0.88 - noCount * 0.04);
   const noOpacity = Math.max(0.12, 1 - noCount * 0.1);
   noBtn.style.fontSize = noFontRem + 'rem';
   noBtn.style.padding  = `${Math.max(6, 13 - noCount * 1)}px ${Math.max(12, 28 - noCount * 2)}px`;
   noBtn.style.opacity  = noOpacity;
+
+  // FIREBASE TRANSMITTER (LIVE UPDATE)
+  db.ref('moonlight_live').set({
+    status: "Umiiwas! Pinipindot ang 'No' button... 🏃‍♀️💨",
+    no_clicks: noCount
+  });
 }
 
 /* ── YES ── */
@@ -384,6 +407,12 @@ function selectYes() {
     sContent.style.display = 'block';
     setTimeout(() => sContent.classList.add('show'), 50);
   }, 500);
+
+  // FIREBASE TRANSMITTER (FINAL CELEBRATION)
+  db.ref('moonlight_live').set({
+    status: "NAG-YES NA SIYA! PANALO TAYO PAPS! 🌙💛✨🎉",
+    no_clicks: noCount
+  });
 }
 </script>
 </body>

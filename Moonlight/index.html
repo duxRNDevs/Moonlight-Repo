@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Moonlight ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose: #e8637a;
+    --rose-deep: #c03f5c;
+    --gold: #d4a96a;
+  }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Jost', sans-serif;
+  }
+
+  #canvas { position: fixed; inset: 0; z-index: 0; }
+  #particles { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+  /* ── STAGE ── */
+  .stage {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .stage.active { pointer-events: all; }
+
+  /* ── NO CARD — content floats directly ── */
+  .content {
+    text-align: center;
+    padding: 0 24px;
+    width: min(500px, 96vw);
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 1s cubic-bezier(0.22,1,0.36,1), transform 1s cubic-bezier(0.22,1,0.36,1);
+  }
+  .content.show { opacity: 1; transform: translateY(0); }
+
+  /* ── MOON ── */
+  .moon-wrap {
+    margin-bottom: 28px;
+    position: relative; display: inline-block;
+  }
+  .glow-ring {
+    position: absolute; inset: -18px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,169,106,0.25) 0%, transparent 70%);
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%,100% { transform: scale(1); opacity: 0.6; }
+    50%      { transform: scale(1.25); opacity: 1; }
+  }
+  .moon-svg { width: 80px; height: 80px; display: block; position: relative; z-index: 1; }
+
+  /* ── TEXT ── */
+  .eyebrow {
+    font-size: 0.7rem; font-weight: 400;
+    letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--gold); opacity: 0.85;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5.5vw, 2.9rem);
+    font-weight: 300; line-height: 1.25; font-style: italic;
+    color: #fdf0e0; margin-bottom: 14px;
+  }
+  .sub {
+    font-size: 0.88rem; font-weight: 300;
+    color: rgba(253,240,224,0.55);
+    line-height: 1.8; letter-spacing: 0.03em;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 28px auto 28px;
+    width: min(260px, 80%);
+  }
+  .divider span { flex: 1; height: 1px; background: rgba(212,169,106,0.25); }
+  .divider em { color: var(--gold); font-style: normal; font-size: 0.6rem; opacity: 0.7; }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Jost', sans-serif;
+    font-weight: 500; letter-spacing: 0.06em;
+    border-radius: 100px; cursor: pointer;
+    transition: background 0.3s, box-shadow 0.3s, opacity 0.4s, font-size 0.35s cubic-bezier(0.34,1.56,0.64,1), padding 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    border: none;
+    white-space: nowrap;
+  }
+
+  #yesBtn {
+    padding: 16px 44px;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #e8637a, #c03f5c);
+    color: #fff;
+    box-shadow: 0 8px 28px rgba(232,99,122,0.45);
+  }
+  #yesBtn:hover {
+    box-shadow: 0 14px 38px rgba(232,99,122,0.65);
+    filter: brightness(1.08);
+  }
+
+  #noBtn {
+    padding: 13px 28px;
+    font-size: 0.88rem;
+    background: transparent;
+    color: rgba(253,240,224,0.45);
+    border: 1px solid rgba(253,240,224,0.18);
+    transition: opacity 0.4s, font-size 0.3s, padding 0.3s, color 0.3s;
+  }
+  #noBtn:hover { color: rgba(253,240,224,0.7); }
+
+  /* ── SUCCESS ── */
+  #successStage .content { display: none; }
+  #successStage.active .content { display: block; }
+
+  .success-icon {
+    font-size: 3.8rem; line-height: 1;
+    margin-bottom: 20px; display: block;
+    animation: drop-in 0.9s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes drop-in {
+    from { transform: scale(0) rotate(-12deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 6vw, 3.4rem);
+    font-weight: 300; font-style: italic;
+    color: #fdf0e0; margin-bottom: 16px;
+  }
+  .success-sub {
+    font-size: 0.92rem; font-weight: 300;
+    color: rgba(253,240,224,0.65); line-height: 1.85;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<canvas id="particles"></canvas>
+
+<!-- QUESTION -->
+<div class="stage active" id="questionStage">
+  <div class="content" id="qContent">
+
+    <div class="moon-wrap">
+      <div class="glow-ring"></div>
+      <svg class="moon-svg" viewBox="0 0 80 80" fill="none">
+        <path d="M52 14C38 16 28 27 28 40s10 24 24 26c-4 2-8 3-12 3C25.4 69 14 57.6 14 43.5c0-14 11.4-25.5 26-25.5 4.1 0 8.1 1 11.7 2.9L52 14z" fill="url(#mg)" opacity="0.95"/>
+        <circle cx="62" cy="20" r="1.2" fill="#d4a96a" opacity="0.9"/>
+        <circle cx="68" cy="36" r="0.8" fill="#d4a96a" opacity="0.7"/>
+        <circle cx="18" cy="28" r="0.9" fill="#d4a96a" opacity="0.6"/>
+        <circle cx="57" cy="56" r="1"   fill="#d4a96a" opacity="0.8"/>
+        <circle cx="22" cy="58" r="0.7" fill="#d4a96a" opacity="0.5"/>
+        <path d="M65 10 L66 14 L70 15 L66 16 L65 20 L64 16 L60 15 L64 14 Z" fill="#d4a96a" opacity="0.9"/>
+        <defs>
+          <linearGradient id="mg" x1="14" y1="14" x2="66" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f5d89e"/>
+            <stop offset="100%" stop-color="#c09040"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <p class="eyebrow">a question for you</p>
+    <h1>Will you be my moonlight, someday?</h1>
+    <p class="sub">You light up my darkest skies.<br>Without you, the night feels incomplete.</p>
+
+    <div class="divider"><span></span><em>✦</em><span></span></div>
+
+    <div class="btn-row">
+      <button class="btn" id="yesBtn" onclick="selectYes()">Yes, always ✦</button>
+      <button class="btn" id="noBtn" onclick="clickNo()">No</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="stage" id="successStage">
+  <div class="content" id="sContent">
+    <span class="success-icon">🌙✨</span>
+    <p class="eyebrow">you said yes</p>
+    <h1 class="success-title">My heart is complete.</h1>
+    <p class="success-sub">
+      Thank you for being my light in the dark.<br>
+      See you soon, my moonlight. 🌙💛
+    </p>
+  </div>
+</div>
+
+<script>
+/* ── STARFIELD + AURORA ── */
+const cvs = document.getElementById('canvas');
+const cx = cvs.getContext('2d');
+let W, H, stars = [];
+
+function resize() {
+  W = cvs.width = window.innerWidth;
+  H = cvs.height = window.innerHeight;
+  stars = Array.from({length: 220}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.2 + 0.3,
+    twinkle: Math.random() * Math.PI * 2,
+    da: (Math.random() - 0.5) * 0.008
+  }));
+}
+window.addEventListener('resize', resize); resize();
+
+function drawAurora(t) {
+  const grad = cx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0,    `hsl(${270 + Math.sin(t*0.3)*20},55%,8%)`);
+  grad.addColorStop(0.45, `hsl(${300 + Math.sin(t*0.2)*15},40%,10%)`);
+  grad.addColorStop(1,    `hsl(${240 + Math.sin(t*0.25)*10},50%,6%)`);
+  cx.fillStyle = grad; cx.fillRect(0, 0, W, H);
+
+  for (let i = 0; i < 3; i++) {
+    const yBase = H * (0.2 + i * 0.18), amp = 60 + i * 20;
+    cx.beginPath(); cx.moveTo(0, yBase);
+    for (let x = 0; x <= W; x += 8) {
+      const y = yBase + Math.sin(x*0.005 + t*0.4 + i)*amp + Math.sin(x*0.012 + t*0.3)*30;
+      cx.lineTo(x, y);
+    }
+    cx.lineTo(W, 0); cx.lineTo(0, 0); cx.closePath();
+    const hue = [320, 280, 200][i];
+    const aGrad = cx.createLinearGradient(0, yBase - amp, 0, yBase + amp + 60);
+    aGrad.addColorStop(0,   `hsla(${hue},70%,55%,0)`);
+    aGrad.addColorStop(0.4, `hsla(${hue},70%,45%,0.06)`);
+    aGrad.addColorStop(1,   `hsla(${hue},70%,55%,0)`);
+    cx.fillStyle = aGrad; cx.fill();
+  }
+}
+
+function drawStars(t) {
+  stars.forEach(s => {
+    s.twinkle += s.da;
+    const alpha = 0.35 + 0.65 * Math.abs(Math.sin(s.twinkle + t));
+    cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    cx.fillStyle = `rgba(255,245,220,${alpha})`; cx.fill();
+  });
+}
+
+let t = 0;
+function loop() {
+  t += 0.016; drawAurora(t); drawStars(t);
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ── PARTICLES ── */
+const pcvs = document.getElementById('particles');
+const pc = pcvs.getContext('2d');
+let pw, ph;
+function resizeP() { pw = pcvs.width = window.innerWidth; ph = pcvs.height = window.innerHeight; }
+window.addEventListener('resize', resizeP); resizeP();
+
+let particles = [];
+
+class Particle {
+  constructor(burst) {
+    this.burst = burst;
+    this.x = burst ? W/2 + (Math.random()-0.5)*80 : Math.random()*pw;
+    this.y = burst ? H/2 + (Math.random()-0.5)*60 : ph + 20;
+    this.size = burst ? Math.random()*16+8 : Math.random()*12+6;
+    this.vx = (Math.random()-0.5) * (burst ? 4 : 0.6);
+    this.vy = burst ? -(Math.random()*5+4) : -(Math.random()*1.2+0.5);
+    this.alpha = burst ? 1 : Math.random()*0.5+0.3;
+    this.decay = burst ? 0.012 : 0.003;
+    this.rotation = Math.random()*Math.PI*2;
+    this.rotSpeed = (Math.random()-0.5)*0.05;
+    this.type = Math.random() > 0.4 ? 'heart' : 'star';
+    this.hue = Math.random() > 0.5 ? '#e8637a' : '#d4a96a';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy; this.alpha -= this.decay;
+    this.rotation += this.rotSpeed;
+    if (this.burst) this.vy += 0.06;
+  }
+  done() { return this.alpha <= 0 || this.y < -40; }
+  draw(ctx) {
+    ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation);
+    ctx.globalAlpha = this.alpha; ctx.fillStyle = this.hue;
+    if (this.type === 'heart') {
+      const s = this.size;
+      ctx.beginPath();
+      ctx.moveTo(0, -s*0.25);
+      ctx.bezierCurveTo(s*0.5, -s*0.7, s, -s*0.1, 0, s*0.55);
+      ctx.bezierCurveTo(-s, -s*0.1, -s*0.5, -s*0.7, 0, -s*0.25);
+      ctx.fill();
+    } else {
+      const s = this.size;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        ctx.lineTo(Math.cos(a)*s, Math.sin(a)*s);
+        ctx.lineTo(Math.cos(a+Math.PI/4)*s*0.3, Math.sin(a+Math.PI/4)*s*0.3);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+setInterval(() => { if (particles.length < 25) particles.push(new Particle(false)); }, 700);
+
+function animParticles() {
+  pc.clearRect(0, 0, pw, ph);
+  particles = particles.filter(p => !p.done());
+  particles.forEach(p => { p.update(); p.draw(pc); });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+/* ── SHOW ON LOAD ── */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('qContent').classList.add('show'), 200);
+});
+
+/* ── NO BUTTON ── */
+let noCount = 0;
+const noLines = [
+  "No", "Are you sure? 🥺", "Really though?", "Hala, baka magbago isip mo…",
+  "Please… 💔", "Isang 'Yes' naman? 🙈", "Kahit once lang? 😭",
+  "Crush naman kita eh! 🌹", "Last chance ha… 👉👈"
+];
+
+// Grow yes via actual layout properties (padding + font-size) so it takes real space
+// and never overlaps with anything
+let yesPad = 16, yesPadX = 44, yesFontRem = 1.0;
+
+function clickNo() {
+  noCount++;
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+
+  noBtn.innerText = noLines[Math.min(noCount, noLines.length - 1)];
+
+  // Grow yes button — real layout, no transform scale
+  yesFontRem = Math.min(yesFontRem + 0.18, 2.6);
+  yesPad     = Math.min(yesPad + 6, 44);
+  yesPadX    = Math.min(yesPadX + 14, 90);
+  yesBtn.style.fontSize = yesFontRem + 'rem';
+  yesBtn.style.padding  = `${yesPad}px ${yesPadX}px`;
+
+  // Shrink + fade no button
+  const noFontRem = Math.max(0.6, 0.88 - noCount * 0.04);
+  const noOpacity = Math.max(0.12, 1 - noCount * 0.1);
+  noBtn.style.fontSize = noFontRem + 'rem';
+  noBtn.style.padding  = `${Math.max(6, 13 - noCount * 1)}px ${Math.max(12, 28 - noCount * 2)}px`;
+  noBtn.style.opacity  = noOpacity;
+}
+
+/* ── YES ── */
+function selectYes() {
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => particles.push(new Particle(true)), i * 40);
+  }
+  const qContent = document.getElementById('qContent');
+  qContent.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  qContent.style.opacity   = '0';
+  qContent.style.transform = 'scale(0.96) translateY(-18px)';
+
+  setTimeout(() => {
+    document.getElementById('questionStage').classList.remove('active');
+    const sStage   = document.getElementById('successStage');
+    const sContent = document.getElementById('sContent');
+    sStage.classList.add('active');
+    sContent.style.display = 'block';
+    setTimeout(() => sContent.classList.add('show'), 50);
+  }, 500);
+}
+</script>
+</body>
+</html>
